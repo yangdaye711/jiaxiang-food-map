@@ -24,12 +24,20 @@ jiaxiang-food-map/
 │   ├── verify_checklist.md        # 人工核验清单（地址/价格）
 │   ├── culture_intro.md           # Qwen 生成的美食文化介绍
 │   └── hallucination_report.md    # 幻觉风险对照实验报告
+├── charts/                        # 静态统计图表
+│   ├── category_dist.png          # 品类门店分布
+│   ├── price_dist.png             # 人均价格分布
+│   └── flavor_dist.png            # 口味标签词频
 ├── src/
 │   ├── build_data.py              # 生成 CSV + 核验清单
 │   ├── recommend.py               # 向量嵌入 + 口味推荐（核心）
 │   ├── generate_map.py            # 生成腾讯地图 HTML
 │   ├── generate_culture.py        # Qwen 生成人文介绍
-│   └── evaluate_hallucination.py  # 幻觉 A/B 对照实验
+│   ├── evaluate_hallucination.py  # 幻觉 A/B 对照实验
+│   └── make_charts.py             # 生成静态统计图表
+├── docs/分析报告.md                # 完整分析报告（四模块）
+├── verify_checklist.html          # 可交互核验清单（浏览器勾选）
+├── SUBMISSION.md                  # 提交说明（六项对照）
 ├── jiaxiang_food_map.html         # 可视化美食地图（交付物）
 └── README.md
 ```
@@ -64,9 +72,15 @@ python src/evaluate_hallucination.py
 | 幻觉风险评估与校验方案 | 20 | 无检索 vs RAG 对照实验 | `data/hallucination_report.md` |
 | 拓展（可选） | +10 | 唢呐/石雕/手套非遗文旅融合 | `data/jiaxiang_culture.json` |
 
+## 可视化图表
+
+![品类门店分布](charts/category_dist.png)
+![人均价格分布](charts/price_dist.png)
+![口味标签词频](charts/flavor_dist.png)
+
 ## 核心结论
 
-1. **口味推荐**：bge 嵌入对「麻辣/清淡」等口味语义捕捉正确（麻辣偏好下三家麻辣鱼店口味分前三），配合 hybrid 关键词增强 + 加法评分（口味主导、价格微调），实现「高性价比 + 符合口味」。
+1. **口味推荐**：bge 嵌入对「麻辣/清淡」等口味语义捕捉正确（麻辣偏好下两家麻辣鱼店全部进入 Top-8，唐口麻辣鱼口味分最高），配合 hybrid 关键词增强 + 加法评分（口味主导、价格微调），实现「高性价比 + 符合口味」。
 2. **幻觉风险**：模型对可联想的名词会**自信编造**——无检索下让 Qwen 生成「济宁夹饼」门店，它编出「祥和夹饼」「味香斋」「金福夹饼」三家不存在的店和虚构交叉口地址（幻觉率 100%）；检索增强（RAG）后零幻觉。证明「数据核验 + RAG + 白名单校验」是压制美食幻觉的必由之路。
 3. **人文保留**：人文介绍 prompt 明确禁止「网红打卡/必吃榜」话术，结合曾子故里、唢呐、石雕等乡土文化，避免流水化推荐。
 
