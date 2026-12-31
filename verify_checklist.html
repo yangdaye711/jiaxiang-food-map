@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>嘉祥县美食门店 · 人工核验清单</title>
+<style>
+  :root {
+    --bg: #faf7f4;
+    --card: #ffffff;
+    --ink: #2b2b2b;
+    --muted: #8a857e;
+    --line: #ece5dd;
+    --brand: #e6492d;
+    --brand-soft: #fdeae5;
+    --ok: #2e9e5b;
+    --bad: #d7263d;
+    --unsure: #d99a1b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { margin-bottom: 20px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .tips {
+    background: var(--brand-soft);
+    border-left: 4px solid var(--brand);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: #7a2e1c;
+  }
+  .tips b { color: var(--brand); }
+  .stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 24px;
+  }
+  .stat {
+    flex: 1 1 140px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat .num { font-size: 28px; font-weight: 700; }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stat.total .num { color: var(--ink); }
+  .stat.done .num { color: var(--brand); }
+  .stat.ok .num { color: var(--ok); }
+  .stat.bad .num { color: var(--bad); }
+  .stat.unsure .num { color: var(--unsure); }
+  .cat {
+    margin: 26px 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cat .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .cat .cnt { font-size: 12px; color: var(--muted); font-weight: 400; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #f3eee8;
+    font-weight: 600;
+    color: #6b645c;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.idx { color: var(--muted); font-size: 12px; white-space: nowrap; width: 40px; }
+  td.name { font-weight: 600; min-width: 150px; }
+  td.addr { color: #4a4a4a; max-width: 380px; }
+  td.price { white-space: nowrap; color: var(--brand); font-weight: 600; }
+  td.state { text-align: center; width: 70px; }
+  .st-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    min-width: 52px;
+    transition: all .12s;
+  }
+  .st-btn:hover { border-color: var(--brand); }
+  .st-btn.s-unchecked { color: #c0b9b0; }
+  .st-btn.s-ok { background: #eaf7ef; border-color: var(--ok); color: var(--ok); }
+  .st-btn.s-bad { background: #fdecee; border-color: var(--bad); color: var(--bad); }
+  .st-btn.s-unsure { background: #fdf5e4; border-color: var(--unsure); color: var(--unsure); }
+  td.note input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--ink);
+  }
+  td.note input:focus { outline: none; border-color: var(--brand); }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 26px 0 12px;
+  }
+  .bar .progress {
+    flex: 1;
+    height: 10px;
+    background: var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bar .progress > i {
+    display: block;
+    height: 100%;
+    background: var(--brand);
+    width: 0;
+    transition: width .3s;
+  }
+  .bar .pct { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .12s;
+  }
+  .btn.primary { background: var(--brand); color: #fff; }
+  .btn.primary:hover { background: #cf3c22; }
+  .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--brand); color: var(--brand); }
+  .out {
+    display: none;
+    margin-top: 16px;
+  }
+  .out textarea {
+    width: 100%;
+    min-height: 180px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    font-family: ui-monospace, Consolas, monospace;
+    background: #fff;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>嘉祥县美食门店 · 人工核验清单</h1>
+    <p class="sub">26 家门店 · 采集时间 2026-12-31 · 仅课程研究使用（地址省略「山东省济宁市」前缀）</p>
+  </header>
+
+  <div class="tips">
+    <b>怎么核验：</b>你是嘉祥人，逐条看「店名 / 地址 / 人均价」。点击右侧状态按钮循环切换
+    <b>✅ 正确</b> → <b>❌ 有误</b> → <b>❓ 待查</b>；有错或不确定就在「备注」里填正确信息。
+    进度会自动保存（关掉页面也不丢），最后点「导出结果」复制发给我，我写回数据集。
+  </div>
+
+  <div class="stats">
+    <div class="stat total"><div class="num" id="nTotal">26</div><div class="lbl">门店总数</div></div>
+    <div class="stat done"><div class="num" id="nDone">0</div><div class="lbl">已核验</div></div>
+    <div class="stat ok"><div class="num" id="nOk">0</div><div class="lbl">✅ 正确</div></div>
+    <div class="stat bad"><div class="num" id="nBad">0</div><div class="lbl">❌ 有误</div></div>
+    <div class="stat unsure"><div class="num" id="nUnsure">0</div><div class="lbl">❓ 待查</div></div>
+  </div>
+
+  <div id="cats"></div>
+
+  <div class="bar">
+    <span class="pct" id="pctText">已核验 0 / 26</span>
+    <div class="progress"><i id="progFill"></i></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" onclick="exportResult()">导出核验结果</button>
+    <button class="btn ghost" onclick="resetAll()">清空全部</button>
+  </div>
+
+  <div class="out" id="outBox">
+    <textarea id="outText" readonly></textarea>
+    <div class="actions">
+      <button class="btn primary" onclick="copyResult()">复制到剪贴板</button>
+      <button class="btn ghost" onclick="document.getElementById('outBox').style.display='none'">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {name:"济宁夹饼", color:"#e6492d", shops:[
+    {id:"001", name:"济宁夹饼（获麟街店）", addr:"嘉祥县获麟街东首路北（麒麟街13号）", price:"约14元"},
+    {id:"002", name:"嘉祥第一夹饼", addr:"嘉祥县中心大街30号", price:"约10元"},
+    {id:"003", name:"济宁夹饼（麒麟街店）", addr:"嘉祥县麒麟街13号", price:"约10元"},
+  ]},
+  {name:"糁汤（含羊汤/肠汤/鸡汤）", color:"#e8a23d", shops:[
+    {id:"004", name:"于家糁汤", addr:"嘉祥县老汽车站冠亚E区南门", price:"约8元"},
+    {id:"005", name:"代启张三糁汤（嘉祥店）", addr:"嘉祥县萌山路56号（满庄小区大门口）", price:"约10元"},
+    {id:"006", name:"六佰碗糁汤", addr:"嘉祥县演武路与获麟街交叉口", price:"约10元"},
+    {id:"007", name:"高记羊汤馆", addr:"嘉祥县呈祥大道宗圣宾舍大酒店西邻路北", price:"约30元"},
+    {id:"008", name:"高伟老鸡汤馆", addr:"嘉祥县建设北路60号", price:"约25元"},
+    {id:"009", name:"顺达肠汤馆", addr:"嘉祥县纸坊镇纸中村（中石化加油站对面）", price:"约20元"},
+  ]},
+  {name:"甏肉干饭", color:"#b07a4a", shops:[
+    {id:"010", name:"王掌柜甏肉干饭", addr:"嘉祥县中心街唐宁街南门正对过", price:"约22元"},
+    {id:"011", name:"梁记甏肉干饭（嘉祥店）", addr:"嘉祥县冠亚路嘉祥县人民医院西北侧约210米", price:"约22元"},
+    {id:"012", name:"甏肉干饭（梁宝寺镇店）", addr:"嘉祥县梁宝寺镇嘉祥银座向南十字路口向西路", price:"约23元"},
+    {id:"013", name:"老济宁甏肉干饭（S319店）", addr:"嘉祥县S319省道", price:"约20元"},
+    {id:"014", name:"高记甏肉干饭（银座商城店）", addr:"嘉祥县银座商城4楼宝快捷美食城内", price:"约22元"},
+  ]},
+  {name:"葡萄鸡丁", color:"#8d5bb8", shops:[
+    {id:"015", name:"相思豆店", addr:"嘉祥县城区", price:"约40元"},
+    {id:"016", name:"田野酒店", addr:"任城区阜桥街道半截阁街2号", price:"约55元"},
+    {id:"017", name:"芳袭人老菜馆", addr:"任城区李营街道长泰国际中心", price:"约65元"},
+  ]},
+  {name:"风味茄子", color:"#4a9b6f", shops:[
+    {id:"018", name:"巧媳妇（二店）", addr:"嘉祥县获麟西街路南原煤质家属院门市房28~32号怡和园北门东200米", price:"约52元"},
+  ]},
+  {name:"红烧鱼", color:"#3a86c8", shops:[
+    {id:"019", name:"滨河渔村", addr:"嘉祥县满硐乡蔡河桥", price:"约45元"},
+  ]},
+  {name:"麻辣鱼", color:"#d7263d", shops:[
+    {id:"020", name:"纸坊镇海军麻辣鱼馆", addr:"嘉祥县纸坊镇原三中对过外路东88米路南", price:"约40元"},
+    {id:"021", name:"正宗唐口麻辣鱼（瑞景园店）", addr:"嘉祥县中心街242号（中心大街与武城路交汇处东南100米）", price:"约45元"},
+  ]},
+  {name:"豆芽炒肉丝", color:"#7a8b99", shops:[
+    {id:"022", name:"嘉祥一家亲家常菜酒店", addr:"嘉祥县嘉祥大道与嘉北路交叉路向西路南、文苑祥居东首第一间门市", price:"约40元"},
+  ]},
+  {name:"嘉祥名吃（烧鸡/煎包/炖鸡）", color:"#d99a1b", shops:[
+    {id:"023", name:"正宗马集烧鸡店", addr:"嘉祥县兖兰东路8号（铭恒汽修旁）", price:"约25元"},
+    {id:"024", name:"马村闫家煎包（迎宾花园店）", addr:"嘉祥县嘉祥街道迎宾花园小区一号楼一单元1-110号", price:"约8元"},
+    {id:"025", name:"李家马村煎包", addr:"嘉祥县嘉祥街道文化南路80号", price:"约8元"},
+    {id:"026", name:"九顶山桃木炖鸡", addr:"嘉祥县纸坊镇嘉山绿道南1888米路西（前吕村村东）", price:"约69元"},
+  ]},
+];
+
+const STATES = [
+  {key:"unchecked", label:"☐ 未核", cls:"s-unchecked"},
+  {key:"ok",        label:"✅ 正确", cls:"s-ok"},
+  {key:"bad",       label:"❌ 有误", cls:"s-bad"},
+  {key:"unsure",    label:"❓ 待查", cls:"s-unsure"},
+];
+const LS_KEY = "jx_verify_v1";
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
+  catch (e) { return {}; }
+}
+function saveState(s) {
+  localStorage.setItem(LS_KEY, JSON.stringify(s));
+}
+
+function render() {
+  const st = loadState();
+  const cats = document.getElementById("cats");
+  cats.innerHTML = "";
+  DATA.forEach(cat => {
+    const h = document.createElement("div");
+    h.className = "cat";
+    h.innerHTML = `<span class="dot" style="background:${cat.color}"></span>${cat.name}<span class="cnt">（${cat.shops.length} 家）</span>`;
+    cats.appendChild(h);
+
+    const tbl = document.createElement("table");
+    const thead = `<thead><tr><th>#</th><th>店名</th><th>地址</th><th>人均价</th><th>核验</th><th>备注（正确信息）</th></tr></thead>`;
+    let rows = "";
+    cat.shops.forEach(s => {
+      const cur = st[s.id] || {state:"unchecked", note:""};
+      rows += `<tr>
+        <td class="idx">${s.id}</td>
+        <td class="name">${s.name}</td>
+        <td class="addr">${s.addr}</td>
+        <td class="price">${s.price}</td>
+        <td class="state"><button class="st-btn ${cur.state==="unchecked"?"s-unchecked":cur.state==="ok"?"s-ok":cur.state==="bad"?"s-bad":"s-unsure"}" data-id="${s.id}">${labelOf(cur.state)}</button></td>
+        <td class="note"><input type="text" data-id="${s.id}" value="${esc(cur.note)}" placeholder="如地址/价格有误，填正确信息"></td>
+      </tr>`;
+    });
+    tbl.innerHTML = thead + "<tbody>" + rows + "</tbody>";
+    cats.appendChild(tbl);
+  });
+
+  // 绑定事件
+  document.querySelectorAll(".st-btn").forEach(b => {
+    b.onclick = () => cycle(b.dataset.id);
+  });
+  document.querySelectorAll(".note input").forEach(inp => {
+    inp.oninput = () => { const st2 = loadState(); const s = st2[inp.dataset.id] || {state:"unchecked"}; s.note = inp.value; st2[inp.dataset.id] = s; saveState(st2); updateStats(); };
+  });
+
+  updateStats();
+}
+
+function labelOf(key) {
+  const s = STATES.find(x => x.key === key);
+  return s ? s.label : "☐ 未核";
+}
+
+function cycle(id) {
+  const st = loadState();
+  const cur = st[id] || {state:"unchecked", note:""};
+  const keys = STATES.map(x => x.key);
+  let i = keys.indexOf(cur.state);
+  cur.state = keys[(i + 1) % keys.length];
+  st[id] = cur;
+  saveState(st);
+  render();
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function updateStats() {
+  const st = loadState();
+  let done = 0, ok = 0, bad = 0, unsure = 0;
+  DATA.forEach(c => c.shops.forEach(s => {
+    const cur = st[s.id];
+    if (cur && cur.state !== "unchecked") done++;
+    if (cur && cur.state === "ok") ok++;
+    if (cur && cur.state === "bad") bad++;
+    if (cur && cur.state === "unsure") unsure++;
+  }));
+  document.getElementById("nDone").textContent = done;
+  document.getElementById("nOk").textContent = ok;
+  document.getElementById("nBad").textContent = bad;
+  document.getElementById("nUnsure").textContent = unsure;
+  document.getElementById("pctText").textContent = `已核验 ${done} / 26`;
+  document.getElementById("progFill").style.width = (done / 26 * 100) + "%";
+}
+
+function exportResult() {
+  const st = loadState();
+  const lines = [];
+  DATA.forEach(c => c.shops.forEach(s => {
+    const cur = st[s.id] || {state:"unchecked", note:""};
+    const mark = cur.state === "ok" ? "✅" : cur.state === "bad" ? "❌" : cur.state === "unsure" ? "❓" : "☐";
+    let line = `${s.id} ${mark} ${s.name} | ${s.price}`;
+    if (cur.note) line += ` | 备注:${cur.note}`;
+    lines.push(line);
+  }));
+  const out = "嘉祥县美食门店核验结果\n" + "=".repeat(40) + "\n" + lines.join("\n");
+  document.getElementById("outText").value = out;
+  document.getElementById("outBox").style.display = "block";
+}
+
+function copyResult() {
+  const ta = document.getElementById("outText");
+  ta.select();
+  try { document.execCommand("copy"); alert("已复制，粘贴发回给我即可"); }
+  catch (e) { alert("复制失败，请手动全选复制"); }
+}
+
+function resetAll() {
+  if (!confirm("确定清空全部核验进度？")) return;
+  localStorage.removeItem(LS_KEY);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
